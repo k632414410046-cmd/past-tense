@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>English Mastery - Ms Ngoc Hai FTU</title>
+    <link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@400;700&family=Nunito:wght@700;800;900&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    <style>
+        :root {
+            --primary: #8854C0;
+            --secondary: #FDCB6E;
+            --accent: #00C9A7;
+            --correct: #00D26A;
+            --wrong: #FF4757;
+            --white: #ffffff;
+            --text: #2D3436;
+        }
+
+        * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+        body {
+            margin: 0; padding: 0;
+            font-family: 'Quicksand', sans-serif;
+            background: linear-gradient(-45deg, #8854C0, #FDCB6E, #00C9A7, #E84393);
+            background-size: 400% 400%;
+            animation: gradientBG 15s ease infinite;
+            min-height: 100vh;
+            display: flex; flex-direction: column; align-items: center;
+            color: var(--text); position: relative; overflow-x: hidden;
+        }
+
+        @keyframes gradientBG {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        /* SVG Background Patterns lơ lửng */
+        .bg-pattern {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            z-index: 0; pointer-events: none; opacity: 0.4;
+        }
+
+        .container { width: 95%; max-width: 850px; z-index: 1; padding: 20px 0; }
+
+        header { text-align: center; margin-bottom: 20px; }
+        .teacher-tag {
+            font-size: 14px; font-weight: 700; color: white;
+            background: rgba(0,0,0,0.2); padding: 5px 15px; border-radius: 20px;
+            display: inline-block; font-family: 'Nunito', sans-serif;
+        }
+
+        .section-card {
+            background: var(--white); border-radius: 25px; padding: 25px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1); margin-bottom: 30px;
+        }
+
+        .glossary-table {
+            width: 100%; border-collapse: collapse; margin-top: 15px; font-size: 14px;
+        }
+        .glossary-table th, .glossary-table td {
+            border: 1px solid #eee; padding: 12px; text-align: left;
+        }
+        .glossary-table th { background: var(--primary); color: white; border: none; }
+
+        /* Quiz Card */
+        .quiz-card {
+            background: var(--white); border-radius: 30px; padding: 30px;
+            margin-bottom: 30px; box-shadow: 0 12px 0 rgba(0,0,0,0.1);
+            position: relative; border: 4px solid #eee; transition: transform 0.2s;
+        }
+
+        .question-text { font-size: 1.3rem; font-weight: 800; margin-bottom: 20px; color: var(--primary); }
+
+        .options-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; }
+        @media (max-width: 600px) { .options-grid { grid-template-columns: 1fr; } }
+
+        .option-btn {
+            background: #F8F9FA; border: 3px solid #E0E0E0; border-radius: 20px;
+            padding: 18px; font-size: 1.1rem; font-weight: 700; cursor: pointer;
+            box-shadow: 0 6px 0 #D0D0D0; transition: all 0.1s; text-align: left;
+            font-family: 'Quicksand', sans-serif; position: relative; top: 0;
+        }
+
+        .option-btn:hover:not(.disabled) { transform: scale(1.02); background: #fff; border-color: var(--primary); }
+        .option-btn:active:not(.disabled) { top: 4px; box-shadow: 0 2px 0 #D0D0D0; }
+
+        .option-btn.correct {
+            background: var(--correct) !important; border-color: #00B35A !important;
+            color: white !important; box-shadow: 0 6px 0 #008F48 !important;
+        }
+
+        .option-btn.wrong {
+            background: var(--wrong) !important; border-color: #E63946 !important;
+            color: white !important; box-shadow: 0 6px 0 #B32D34 !important;
+        }
+
+        /* Giải thích */
+        .explanation {
+            margin-top: 25px; padding: 20px; background: #FFF9E6;
+            border-left: 8px solid var(--secondary); border-radius: 15px;
+            display: none; animation: slideDown 0.4s ease; color: #444;
+        }
+        @keyframes slideDown { from { opacity: 0; transform: translateY(-10px); } to { opacity: 1; transform: translateY(0); } }
+
+        .btn-finish {
+            background: #FF7675; color: white; border: none; padding: 20px 60px;
+            font-size: 22px; font-weight: 900; border-radius: 50px;
+            cursor: pointer; box-shadow: 0 8px 0 #D63031; margin: 40px auto;
+            display: block; transition: 0.2s; font-family: 'Nunito', sans-serif;
+        }
+        .btn-finish:hover { transform: scale(1.1); }
+
+        .shake { animation: shake 0.5s ease-in-out; }
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-10px); }
+            75% { transform: translateX(10px); }
+        }
+
+        /* Popup Score */
+        .modal {
+            display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.85); z-index: 1000; justify-content: center; align-items: center;
+        }
+        .modal-content {
+            background: white; padding: 40px; border-radius: 35px; text-align: center;
+            max-width: 450px; width: 90%; border: 8px solid var(--accent);
+        }
+    </style>
+</head>
+<body>
+
+    <svg class="bg-pattern" xmlns="http://www.w3.org/2000/svg">
+        <text x="5%" y="15%" font-size="40">🐱</text><text x="85%" y="10%" font-size="50">🌟</text>
+        <text x="20%" y="80%" font-size="45">🌸</text><text x="75%" y="90%" font-size="60">🍎</text>
+        <text x="50%" y="40%" font-size="55">☁️</text><text x="10%" y="60%" font-size="40">⭐</text>
+    </svg>
+
+    <div class="container">
+        <header>
+            <div class="teacher-tag">Giáo viên tạo: Ms Ngoc Hai FTU</div>
+            <h1 style="color: white; font-weight: 900; text-shadow: 2px 2px 0 rgba(0,0,0,0.2); font-family: 'Nunito', sans-serif;">PAST SIMPLE vs PRESENT PERFECT 🚀</h1>
+        </header>
+
+        <section class="section-card">
+            <h2 style="color: var(--primary); text-align: center; font-weight: 900; margin-top: 0;">📚 TỪ VỰNG TIỀN ĐỀ (MỤC TIÊU 5+)</h2>
+            <table class="glossary-table">
+                <thead>
+                    <tr><th>Từ vựng</th><th>Loại</th><th>Nghĩa & Đồng nghĩa</th></tr>
+                </thead>
+                <tbody>
+                    <tr><td>Already</td><td>Adv</td><td>Đã... rồi (Dấu hiệu Hiện tại hoàn thành)</td></tr>
+                    <tr><td>Yesterday</td><td>Adv</td><td>Hôm qua (Dấu hiệu Quá khứ đơn)</td></tr>
+                    <tr><td>Broken</td><td>Adj/V3</td><td>Bị gãy, bị hỏng</td></tr>
+                    <tr><td>In her life</td><td>Phr</td><td>Trong suốt cuộc đời (Trải nghiệm)</td></tr>
+                    <tr><td>Since</td><td>Prep</td><td>Kể từ khi (Mốc thời gian)</td></tr>
+                    <tr><td>Just</td><td>Adv</td><td>Vừa mới</td></tr>
+                </tbody>
+            </table>
+        </section>
+
+        <div id="quiz-area"></div>
+
+        <button class="btn-finish" onclick="calculateResult()">NỘP BÀI 🎉</button>
+    </div>
+
+    <div class="modal" id="resultModal">
+        <div class="modal-content">
+            <h2 style="color: var(--primary); font-size: 2rem;">KẾT QUẢ</h2>
+            <div id="score-display" style="font-size: 4rem; font-weight: 900; margin: 20px 0; color: var(--accent);">0/20</div>
+            <p id="teacher-comment" style="font-weight: 700; font-size: 1.2rem; color: #555;"></p>
+            <button class="btn-finish" style="font-size: 1.1rem; padding: 12px 30px;" onclick="location.reload()">LÀM LẠI 🔄</button>
+        </div>
+    </div>
+
+    <script>
+        const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+
+        function playSound(freq, type, duration) {
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.connect(gain); gain.connect(audioCtx.destination);
+            osc.type = type; osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+            gain.gain.setValueAtTime(0.5, audioCtx.currentTime);
+            gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + duration);
+            osc.start(); osc.stop(audioCtx.currentTime + duration);
+        }
+
+        const questions = [
+            // Image 1: Past Simple vs Present Perfect Choice
+            { q: "I'm hungry. I __________ anything today.", options: ["didn't eat", "haven't eaten"], correct: 1, 
+              ex: "<b>Dịch:</b> Tôi đói quá. Tôi chưa ăn gì cả ngày hôm nay.<br><b>Vì sao chọn B:</b> 'Today' là khoảng thời gian chưa kết thúc. Hành động kéo dài đến hiện tại nên dùng HT Hoàn Thành (have/has + V3).<br><b>Sai:</b> A dùng cho hành động đã kết thúc hẳn trong quá khứ." },
+            { q: "Grandma __________ us last weekend.", options: ["visited", "has visited"], correct: 0,
+              ex: "<b>Dịch:</b> Bà đã đến thăm chúng tôi vào cuối tuần trước.<br><b>Vì sao chọn A:</b> 'Last weekend' là mốc thời gian xác định trong quá khứ. Ta dùng Quá khứ đơn (V-ed).<br><b>Sai:</b> B dùng cho hành động không rõ thời gian." },
+            { q: "Look! Tomek __________ his arm.", options: ["broke", "has broken"], correct: 1,
+              ex: "<b>Dịch:</b> Nhìn kìa! Tomek bị gãy tay rồi.<br><b>Vì sao chọn B:</b> Từ 'Look!' chỉ kết quả ở hiện tại. Một hành động vừa xảy ra để lại hậu quả dùng HT Hoàn Thành.<br><b>Sai:</b> A chỉ kể lại một việc cũ." },
+            { q: "Sorry, Sir. I __________ my homework.", options: ["forgot", "have forgotten"], correct: 1,
+              ex: "<b>Dịch:</b> Xin lỗi thầy, em quên bài tập về nhà rồi.<br><b>Vì sao chọn B:</b> Việc quên xảy ra không rõ thời gian và ảnh hưởng trực tiếp đến việc học hiện tại." },
+            { q: "Mrs Ziarko __________ at this school for 5 years.", options: ["worked", "has worked"], correct: 1,
+              ex: "<b>Dịch:</b> Cô Ziarko đã làm việc tại trường này được 5 năm.<br><b>Vì sao chọn B:</b> 'For 5 years' chỉ một hành động bắt đầu từ quá khứ và vẫn tiếp tục." },
+            { q: "Uncle Tim __________ in hospital since Friday.", options: ["was", "has been"], correct: 1,
+              ex: "<b>Dịch:</b> Chú Tim đã nằm viện từ thứ Sáu.<br><b>Vì sao chọn B:</b> 'Since' là dấu hiệu đặc trưng của HT Hoàn Thành." },
+            { q: "__________ a book in English?", options: ["Did you ever read", "Have you ever read"], correct: 1,
+              ex: "<b>Dịch:</b> Bạn đã bao giờ đọc sách tiếng Anh chưa?<br><b>Vì sao chọn B:</b> 'Ever' hỏi về trải nghiệm cuộc đời, dùng HT Hoàn Thành." },
+            { q: "They __________ in a big city.", options: ["never lived", "have never lived"], correct: 1,
+              ex: "<b>Dịch:</b> Họ chưa bao giờ sống ở thành phố lớn.<br><b>Vì sao chọn B:</b> Nói về trải nghiệm chưa từng có." },
+            { q: "We __________ our room. It's really messy.", options: ["didn't clean", "haven't cleaned"], correct: 1,
+              ex: "<b>Dịch:</b> Chúng tôi chưa dọn phòng. Nó bừa bộn quá.<br><b>Vì sao chọn B:</b> Kết quả hiện tại (messy) cho thấy việc dọn chưa hoàn thành." },
+            { q: "Ola __________ a Maths test last week.", options: ["wrote", "has written"], correct: 0,
+              ex: "<b>Dịch:</b> Ola đã làm bài kiểm tra Toán tuần trước.<br><b>Vì sao chọn A:</b> 'Last week' là dấu hiệu Quá khứ đơn." },
+            
+            // Image 2: Gap Fill (Converted to Multiple Choice for stability)
+            { q: "We __________ (not write) any English tests this month.", options: ["didn't write", "haven't written"], correct: 1,
+              ex: "<b>Dịch:</b> Tháng này chúng tôi chưa làm bài kiểm tra tiếng Anh nào.<br><b>Vì sao:</b> 'This month' thời gian chưa hết -> HT Hoàn Thành." },
+            { q: "My grandma __________ (visit) 15 countries in her life.", options: ["visited", "has visited"], correct: 1,
+              ex: "<b>Dịch:</b> Bà tôi đã đi thăm 15 quốc gia trong đời.<br><b>Vì sao:</b> Trải nghiệm cuộc đời dùng HT Hoàn Thành." },
+            { q: "I __________ pizza for lunch yesterday.", options: ["ate", "have eaten"], correct: 0,
+              ex: "<b>Dịch:</b> Tôi đã ăn pizza cho bữa trưa hôm qua.<br><b>Vì sao:</b> 'Yesterday' -> Quá khứ đơn." },
+            { q: "They __________ (read) an interesting book last week.", options: ["read", "have read"], correct: 0,
+              ex: "<b>Dịch:</b> Họ đã đọc một cuốn sách hay tuần trước.<br><b>Vì sao:</b> 'Last week' -> Quá khứ đơn." },
+            { q: "My dad __________ (swim) in the Pacific Ocean in 1995.", options: ["swam", "has swum"], correct: 0,
+              ex: "<b>Dịch:</b> Bố tôi đã bơi ở Thái Bình Dương năm 1995.<br><b>Vì sao:</b> Mốc thời gian xác định (1995) -> Quá khứ đơn." },
+            { q: "__________ you ever __________ (play) rugby?", options: ["Did / play", "Have / played"], correct: 1,
+              ex: "<b>Dịch:</b> Bạn đã bao giờ chơi bóng bầu dục chưa?<br><b>Vì sao:</b> 'Ever' hỏi trải nghiệm." },
+            { q: "Mr Mandzelowski __________ (teach) at our school since 1999.", options: ["taught", "has taught"], correct: 1,
+              ex: "<b>Dịch:</b> Thầy Mandzelowski đã dạy tại trường từ năm 1999.<br><b>Vì sao:</b> 'Since' -> HT Hoàn Thành." },
+            { q: "I'm thirsty. I __________ (not drink) anything today.", options: ["didn't drink", "haven't drunk"], correct: 1,
+              ex: "<b>Dịch:</b> Tôi khát quá. Cả ngày nay tôi chưa uống gì.<br><b>Vì sao:</b> 'Today' -> HT Hoàn Thành." },
+            { q: "She __________ (see) a penguin in a zoo last August.", options: ["saw", "has seen"], correct: 0,
+              ex: "<b>Dịch:</b> Cô ấy đã thấy chim cánh cụt vào tháng Tám năm ngoái.<br><b>Vì sao:</b> 'Last August' -> Quá khứ đơn." },
+            { q: "They're very proud because they __________ Mount Everest.", options: ["climbed", "have climbed"], correct: 1,
+              ex: "<b>Dịch:</b> Họ rất tự hào vì họ đã leo lên đỉnh Everest.<br><b>Vì sao:</b> Nhấn mạnh thành tựu, trải nghiệm." }
+        ];
+
+        function shuffle(array) {
+            for (let i = array.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [array[i], array[j]] = [array[j], array[i]];
+            }
+        }
+
+        function buildQuiz() {
+            const area = document.getElementById('quiz-area');
+            questions.forEach((item, idx) => {
+                const card = document.createElement('div');
+                card.className = 'quiz-card';
+                card.id = `q-card-${idx}`;
+
+                let options = item.options.map((text, oIdx) => ({ text, oIdx }));
+                // No shuffle for binary choices like these to keep it logical
+                
+                const optsHtml = options.map(opt => `
+                    <button class="option-btn" onclick="checkAnswer(${idx}, ${opt.oIdx}, this)">
+                        ${opt.text}
+                    </button>
+                `).join('');
+
+                card.innerHTML = `
+                    <div class="question-text">Câu ${idx + 1}: ${item.q}</div>
+                    <div class="options-grid">${optsHtml}</div>
+                    <div class="explanation" id="ex-${idx}">${item.ex}</div>
+                `;
+                area.appendChild(card);
+            });
+        }
+
+        let score = 0;
+        let answered = 0;
+
+        window.checkAnswer = function(qIdx, choice, btn) {
+            const card = document.getElementById(`q-card-${qIdx}`);
+            if (card.dataset.done === "true") return;
+            
+            card.dataset.done = "true";
+            answered++;
+            const correct = questions[qIdx].correct;
+            const ex = document.getElementById(`ex-${qIdx}`);
+            ex.style.display = "block";
+
+            if (choice === correct) {
+                btn.classList.add('correct');
+                score++;
+                playSound(880, 'sine', 0.3); // Ding
+                confetti({ particleCount: 80, spread: 60, origin: { y: 0.7 }, colors: ['#8854C0', '#FDCB6E', '#00C9A7'] });
+            } else {
+                btn.classList.add('wrong');
+                card.classList.add('shake');
+                playSound(220, 'sawtooth', 0.5); // Buzzer
+                const btns = card.querySelectorAll('.option-btn');
+                btns[correct].classList.add('correct');
+            }
+        }
+
+        window.calculateResult = function() {
+            const modal = document.getElementById('resultModal');
+            document.getElementById('score-display').innerText = `${score}/${questions.length}`;
+            const comment = document.getElementById('teacher-comment');
+            
+            if (score === questions.length) comment.innerText = "Tuyệt đỉnh! Em là bậc thầy thì Hiện tại hoàn thành! 👑";
+            else if (score >= 15) comment.innerText = "Giỏi quá! Cố gắng phát huy nhé! ✨";
+            else if (score >= 10) comment.innerText = "Khá tốt! Xem kỹ phần giải thích của cô để lấy 10 điểm nhé! 💪";
+            else comment.innerText = "Cố gắng lên nào! Ms Ngoc Hai tin em làm được! 💖";
+
+            modal.style.display = "flex";
+        }
+
+        buildQuiz();
+    </script>
+</body>
+</html>
